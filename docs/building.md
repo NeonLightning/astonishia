@@ -23,10 +23,20 @@ Use `scripts/test-scale.sh title integer` with a local build and Xvfb, python-xl
 
 The packaging scripts refresh an existing clean offline SDK stage. They require prebuilt SDKs and runtime libraries. A source checkout alone does not contain these large binary dependencies.
 
-1. Extract a pristine Linux release tarball and Windows ZIP into separate `lin/` and `win/` directories under a temporary stage. The programs must be directly inside those directories. Never use a folder where someone ran setup.
-2. Build the Linux launcher as above. For the Windows launcher, configure `launcher/` in a separate CMake directory with Ninja, the toolchain in `tools/release/mingw-x86_64.cmake`, a Windows Qt 6 prefix, and matching host Qt tools. The output is `build/windows/Astonishia Launcher.exe`.
-3. When runtime or compiler sources change, rebuild the corresponding native libraries in `.support/prebuilt/` and tools in `.support/bin/` for each target. Refresh `.support/toolchain/` and dependency notices. Check the Windows DLLs with MinGW objdump. Do not link a player-built game into a package.
-4. Run `scripts/stage-release.sh /path/to/stage`, then `scripts/package-release.sh /path/to/stage /path/to/appimage-tools`. The tools directory needs `appimagetool` and `runtime-x86_64`. Packaging also uses GNU tar, gzip, zip, Python and rsvg-convert.
-5. Inspect the three archives, validate all profiles and verify hashes in `out/`. Test each fresh install as described in [the integration guide](recomplauncher.md). Only the three portable downloads and SHA256SUMS.txt belong in a GitHub release.
+### Windows
+
+Use a clean stage directory. The maintainer needs an x86_64-w64-mingw32 GCC cross compiler with SDL2 headers, the matching MSYS2 MINGW64 Qt 6 development prefix and the SDL2_image, SDL2_ttf and FFmpeg 8.1 development trees. The SDK script imports only the shared dependencies listed in the script from the [pinned Windows ZIP](https://github.com/NeonLightning/crimsongem/releases/tag/v0.1.0). It verifies the archive checksum before extracting dependencies and builds the Astonishia runtime from this checkout. Players need only the resulting Astonishia ZIP and their own disc image.
+
+```sh
+scripts/windows-sdk.sh /path/to/CrimsonGemSaga-Windows-x64.zip "$dev" "$stage"
+scripts/windows-stage.sh "$dev/mingw64" "$stage/win"
+scripts/windows-package.sh "$stage/win" "$stage/out"
+```
+
+The development directory contains `mingw64/`, `ffmpeg-*/include`, `SDL2_image-*/x86_64-w64-mingw32/include` and `SDL2_ttf-*/x86_64-w64-mingw32/include`. The launcher calls `Build.exe` for setup. The builder invokes GCC directly. RecompLauncher uses the same builder with `--prepare` and `--play`.
+
+### All platforms
+
+Prepare the Windows SDK as above and unpack a clean Linux release tarball into `$stage/lin`. Build the Linux launcher as above and refresh the Linux runtime archives when their sources change. Run `scripts/stage-release.sh "$stage" "$dev/mingw64"`, then `scripts/package-release.sh "$stage" /path/to/appimage-tools` instead of the two Windows-only staging and packaging commands. Use a fresh output folder. The tools directory needs appimagetool and runtime-x86_64. Validate the archives with the [integration guide](recomplauncher.md) before publication.
 
 No packaging script publishes anything.

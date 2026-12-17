@@ -1,6 +1,6 @@
 # RecompLauncher integration
 
-The intended repository is `NeonLightning/astonishia`. The [profile](../recomplauncher.json) targets format 1 of the [public schema](https://recomplauncher.com/schema/recomplauncher.json). This project has no self-updater or update check.
+The repository is `NeonLightning/astonishia`. The [profile](../recomplauncher.json) targets format 1 of the [public schema](https://recomplauncher.com/schema/recomplauncher.json). This project has no self-updater or update check.
 
 ## Local test
 
@@ -16,7 +16,7 @@ export RECOMPLAUNCHER_DATA="/path/to/empty test folder"
 "./Astonishia Launcher" --play --display-scale integer --filter 5 --smoothing 60
 ```
 
-For the unpacked AppImage, unset `APPIMAGE`, set `APPDIR` to the absolute extraction root, and use `./AppRun`. Its embedded profile names the AppImage so RecompLauncher can redirect both commands. On Windows use `Astonishia Launcher.exe` with the same arguments and a Windows data path.
+For the unpacked AppImage, unset `APPIMAGE`, set `APPDIR` to the absolute extraction root, and use `./AppRun`. Its embedded profile names the AppImage so RecompLauncher can redirect both commands. On Windows use `Build.exe` with the same arguments and a Windows data path.
 
 Setup verifies the image before extraction. It reports `wrong-input game` for an unsupported disc and prints progress during preparation. The bundled build fingerprint covers the SDK, templates, runtime archives, build tools, setup script and launcher source. An unchanged installation prints `progress 1 Already built`. Setup can rebuild from the retained ISO after an update. The completion file is written after the build finishes.
 
@@ -44,13 +44,13 @@ Run `python3 tools/check-profile.py path/to/schema.json path/to/unpacked --data 
 
 The initial profiles passed schema validation. Fresh Linux and Windows (Wine) builds rendered gameplay. The standalone launchers opened without flags. Repeated setup used the retained disc, and the unpacked AppImage loaded a quicksave from the Linux tarball test. Disc size and CRC32 are from the project's tested US image, with a [matching public CRC32 and serial](https://gamehacking.org/game/106896). Full SHA-256 verification happens in setup. Native Windows, Steam Deck, Proton and the RecompLauncher client itself still need testing.
 
-## Catalog submission draft
+## Catalog and release checks
 
-After a public release, use the [PC submission page](https://recomplauncher.com/submit?platform=pc) with the repository URL and the following description.
+The [Astonishia Story catalog entry](https://recomplauncher.com/game/astonishia) uses the ID `astonishia`. Check the exact release filename and hash when comparing the [developer portal](https://recomplauncher.com/dev) with the public catalog. Catalog recognition and antivirus results are separate from schema validation.
 
-> Astonishia Story is a native x86-64 PC recompilation of the PSP release. Easy Setup requires the user's US v1.02 ISO (ULUS10083). The Windows ZIP, Linux tarball and AppImage include offline build tools and a profile with direct play, graphics, audio, optional cheats, save backups and log access.
+Run `python3 tools/check-settings.py` to compile the game’s argument parser and exercise every option in the profile. For Skip Easy Setup, launch the selected program with no arguments and a fresh absolute `RECOMPLAUNCHER_DATA` path. The launcher should open, keep preferences and logs under that path and stay attached through play. Without managed variables, the standalone launchers continue to use the portable installation.
 
-The README badge links to the homepage until the catalog assigns a game ID. The [developer portal](https://recomplauncher.com/dev) offers project claims and catalog management. No submission or claim is automatic.
+Windows uses `Build.exe` for both managed commands. The full Windows ZIP must stay together. Version 0.1.0 uses `Astonishia Launcher.exe` for both commands. Linux uses `Astonishia Launcher` in the tarball and `AppRun` in the extracted AppImage.
 
 ## Remaining improvements
 

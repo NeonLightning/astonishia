@@ -2,7 +2,7 @@
 
 An unofficial native PC port of **Astonishia Story for PSP** using PSPrism static recompilation. The builder translates your disc executable into native code on your computer. No PSP emulator is required.
 
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+<a href="https://recomplauncher.com/game/astonishia"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 ## How to play
 
@@ -18,7 +18,7 @@ You need your own **US version 1.02 PSP ISO, ULUS10083**, an x86-64 PC with desk
 2. Choose **Build**. Allow several minutes for the first build. **Details** shows progress and any errors.
 3. Choose **Run** or **Continue**. Press **K** to skip the logos and **Enter** to skip the opening movie.
 
-With [RecompLauncher](https://recomplauncher.com), select your ISO in Easy Setup, wait for compilation, then choose **Play**. The packaged profile exposes graphics, audio and optional cheats. [Integration and testing details](docs/recomplauncher.md) include instructions for loading a local build before catalog listing.
+With [RecompLauncher](https://recomplauncher.com), select your ISO in Easy Setup, wait for compilation, then choose **Play**. The packaged profile exposes graphics, audio and optional cheats. [Integration and testing details](docs/recomplauncher.md) include instructions for loading a local build for testing.
 
 ## Supported disc
 

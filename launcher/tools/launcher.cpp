@@ -3,24 +3,9 @@
 #include <signal.h>
 #include <sys/stat.h>
 
-static QString readText(const QString &file, int count = 4096) {
-  QFile f(file);
-  return f.open(QIODevice::ReadOnly)
-             ? QString::fromUtf8(f.read(count)).trimmed()
-             : QString();
-}
-static bool present(QString name) {
-  QFileInfo f(name);
-  return f.isFile() && f.isReadable() && f.size() > 0;
-}
-static bool prepared() {
-  return readText("game/project.toml").contains("disc_id = \"ULUS10083\"") &&
-         present("game/disc/PSP_GAME/USRDIR/asto.dat") &&
-         present("game/original/disc.iso");
-}
+#include "installation.hpp"
 #ifdef Q_OS_WIN
 #include <windows.h>
-static const QString gamePath = "../astonishia.exe";
 static bool running(qint64 pid) {
   HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, DWORD(pid));
   if (!process) return false;
@@ -29,17 +14,8 @@ static bool running(qint64 pid) {
   return alive;
 }
 #else
-static const QString gamePath = "../astonishia";
 static bool running(qint64 pid) { return ::kill(pid, 0) == 0; }
 #endif
-static bool ready() {
-  return prepared() && readText("complete") == "ULUS10083" &&
-         present(gamePath) &&
-         QFileInfo(gamePath).isExecutable() &&
-
-         QFileInfo("guest_image.bin").size() == 4546752 &&
-         QFileInfo("relocations.bin").size() == 180112;
-}
 #include "managed.hpp"
 class Forest : public QWidget {
 public:
@@ -209,7 +185,12 @@ int main(int argc, char **argv) {
     return managedLaunch(app.arguments().mid(1));
   }
   QApplication app(argc, argv);
-  QDir base(app.applicationDirPath());
+  const bool managed = qEnvironmentVariableIsSet("RECOMPLAUNCHER_DATA");
+  const auto data = QDir::fromNativeSeparators(qEnvironmentVariable("RECOMPLAUNCHER_DATA"));
+  if (managed && (!QDir::isAbsolutePath(data) || !QDir().mkpath(data + "/.support")))
+    return 2;
+  QDir base(managed ? data : app.applicationDirPath());
+  QStringList managedPlay;
   if (!base.cd(".support") || !QDir::setCurrent(base.absolutePath())) {
     QMessageBox::critical(nullptr, "Astonishia Story",
                           "Missing .support folder. Keep both executables and "
@@ -404,16 +385,23 @@ int main(int argc, char **argv) {
     clearLog();
     busy(args.isEmpty() ? "Preparing the build…"
                         : "Verifying the ISO and extracting files…");
-    if (present("scripts/setup.cmake")) {
+    if (managed) {
+      QStringList setupArgs{"--prepare"};
+      if (!args.isEmpty())
+        setupArgs << "--game=" + args.first();
+      job.start(app.applicationFilePath(), setupArgs);
+      return;
+    }
 #ifdef Q_OS_WIN
-      const auto cmake = base.filePath("sdk/bin/cmake.exe");
+    job.start(base.filePath("../Build.exe"), QStringList{"--build"} + args);
 #else
+    if (present("scripts/setup.cmake")) {
       const auto cmake = base.filePath("sdk/usr/bin/cmake");
-#endif
       job.start(cmake, {"-DIMAGE=" + args.value(0), "-P", "scripts/setup.cmake"});
     } else {
       job.start(base.filePath("scripts/build-game.sh"), args);
     }
+#endif
   };
   auto configure = [&] {
     QDialog d(&window);
@@ -526,6 +514,12 @@ int main(int argc, char **argv) {
     }
     busy(loadingState ? "Loading save state…" : "Starting Astonishia Story…");
     log.clear();
+    if (managed) {
+      managedPlay = QStringList{"--play"} + gameArguments(prefs, state);
+      window.working = false;
+      window.close();
+      return;
+    }
     QProcess game;
     game.setArguments(gameArguments(prefs, state));
     game.setProgram(base.filePath(gamePath));
@@ -559,5 +553,10 @@ int main(int argc, char **argv) {
   });
   idle();
   window.show();
-  return app.exec();
+  const int appResult = app.exec();
+  if (!managedPlay.isEmpty()) {
+    prefs.sync();
+    return managedLaunch(managedPlay);
+  }
+  return appResult;
 }

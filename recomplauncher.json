@@ -31,7 +31,7 @@
   ],
   "prepare": {
     "program": [
-      "Astonishia Launcher.exe",
+      "Build.exe",
       "Astonishia Launcher",
       "Astonishia-Story-Linux-x86_64.AppImage"
     ],
@@ -53,7 +53,7 @@
   },
   "start": {
     "program": [
-      "Astonishia Launcher.exe",
+      "Build.exe",
       "Astonishia Launcher",
       "Astonishia-Story-Linux-x86_64.AppImage"
     ],

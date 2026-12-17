@@ -20,3 +20,4 @@ jobs:
           "$RUNNER_TEMP/schema-env/bin/pip" install jsonschema==4.26.0
           curl --fail --location --retry 3 https://recomplauncher.com/schema/recomplauncher.json -o "$RUNNER_TEMP/schema.json"
           "$RUNNER_TEMP/schema-env/bin/python" tools/check-profile.py "$RUNNER_TEMP/schema.json"
+          python3 tools/check-settings.py

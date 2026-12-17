@@ -2,14 +2,13 @@
 set -eu
 umask 077
 cd "$(dirname "$0")/.support"
-case "${1:-}" in
-  --prepare|--play)
+if [[ -v RECOMPLAUNCHER_DATA || ${1:-} == --prepare || ${1:-} == --play ]]; then
     [[ ${RECOMPLAUNCHER_DATA:-} = /* ]] || { echo "Missing absolute RECOMPLAUNCHER_DATA" >&2; exit 2; }
     host="$RECOMPLAUNCHER_DATA/host"
     mkdir -p "$host/.support"
     (
       flock 8
-      if ! cmp -s payload-id "$host/.support/payload-id"; then
+      if [[ ! -x "$host/.launcher" ]] || ! cmp -s payload-id "$host/.support/payload-id"; then
         echo "progress 0.01 Preparing offline tools"
         cp -a --remove-destination sdk bin prebuilt templates scripts toolchain DejaVuSansCondensed.ttf "$host/.support/"
         cp --remove-destination ../.launcher "$host/.launcher"
@@ -18,8 +17,7 @@ case "${1:-}" in
       fi
     ) 8>"$host/.stage.lock"
     cd "$host/.support"
-    ;;
-esac
+fi
 base=$PWD
 lib="$base/sdk/usr/lib"
 loader="$lib/ld-linux-x86-64.so.2"

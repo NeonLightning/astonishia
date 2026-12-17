@@ -1,0 +1,15 @@
+Astonishia Story offline Windows builder
+The source release contains tools/release/Build.cpp, scripts/windows-*.sh,
+the launcher and the Astonishia-specific runtime, also included under .support.
+The portable SDK, PSPrism and pspdecrypt binaries, DLLs and import libraries
+come from the checksum-pinned Crimson Gem Saga v0.1.0 shared tool set.
+https://github.com/NeonLightning/crimsongem/releases/tag/v0.1.0
+See windows-packages.txt and licenses/ for MinGW64 and Qt dependencies.
+https://repo.msys2.org/mingw/sources/
+https://github.com/msys2/MINGW-packages
+https://github.com/libsdl-org/SDL/tree/SDL2
+https://github.com/libsdl-org/SDL_image/tree/SDL2
+https://github.com/libsdl-org/SDL_ttf/tree/SDL2
+https://github.com/BtbN/FFmpeg-Builds
+https://github.com/FFmpeg/FFmpeg/tree/release/8.1
+https://github.com/John-K/pspdecrypt

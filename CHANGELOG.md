@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+- Reduced the Windows ZIP from 342 MiB to 150 MiB. Build.exe invokes the bundled compiler directly.
+- Fixed Skip Easy Setup so the launcher uses the RecompLauncher data folder on Windows and Linux.
+- Added checks for the packaged launch commands, save paths and all 40 settings choices.
+
+## 0.1.0
 
 - First offline x86-64 builders for Linux and Windows, supporting the US 1.02 PSP ISO.
 - Added RecompLauncher Easy Setup, retained-disc rebuilds, direct play, save folders and launch settings.

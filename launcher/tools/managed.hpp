@@ -26,7 +26,6 @@ static int managedLaunch(QStringList args) {
   env.insert("XDG_CACHE_HOME", work + "/cache");
 #ifdef Q_OS_WIN
   env.insert("PATH", QDir::toNativeSeparators(install.path()) + ";" + env.value("PATH"));
-  const auto cmake = bundle + "/sdk/bin/cmake.exe";
 #else
   const auto cmake = bundle + "/sdk/usr/bin/cmake";
 #endif
@@ -38,8 +37,12 @@ static int managedLaunch(QStringList args) {
   if (setup) {
     if (args.size() > 1 || (!args.isEmpty() && !args.first().startsWith("--game=")))
       return error("Expected --prepare --game=<ISO path>.");
+#ifdef Q_OS_WIN
+    child.start(install.filePath("Build.exe"), {"--managed-build", args.value(0).mid(7)});
+#else
     child.start(cmake, {"-DIMAGE=" + QDir::fromNativeSeparators(args.value(0).mid(7)),
                         "-DMANAGED=ON", "-P", bundle + "/scripts/setup.cmake"});
+#endif
   } else {
     if (!ready() || !present("build-id") || readText("build-id") != readText(bundle + "/payload-id"))
       return error("Run Easy Setup to build this version before playing.");
