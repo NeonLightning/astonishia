@@ -1,0 +1,22 @@
+name: Source and RecompLauncher checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell entry points
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
+          sh -n tools/release/AppRun
+      - name: Reject private game files and local binaries
+        run: |
+          if git ls-files | grep -Ei '^(build|dist|logs)/|/(original|disc|generated|ms0|states)/|\.(iso|cso|chd|bin|elf|prx|exe|dll|rgs|rgs.bmp)$'; then exit 1; fi
+      - name: Validate against the RecompLauncher schema
+        run: |
+          python3 -m venv "$RUNNER_TEMP/schema-env"
+          "$RUNNER_TEMP/schema-env/bin/pip" install jsonschema==4.26.0
+          curl --fail --location --retry 3 https://recomplauncher.com/schema/recomplauncher.json -o "$RUNNER_TEMP/schema.json"
+          "$RUNNER_TEMP/schema-env/bin/python" tools/check-profile.py "$RUNNER_TEMP/schema.json"
