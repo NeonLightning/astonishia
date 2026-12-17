@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added optional field map zoom from 5% to 50% in the launcher and pause menu. Smaller maps limit the view automatically.
+- Fixed clipped sprites and foreground tiles in the wider view and dark rectangles around chimney smoke.
+- Added keyboard and controller navigation to the standalone launcher, including settings tabs and save actions.
+
 ## 0.1.1
 
 - Reduced the Windows ZIP from 342 MiB to 150 MiB. Build.exe invokes the bundled compiler directly.

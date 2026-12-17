@@ -12,11 +12,15 @@ cp build/linux/.support/{guest_image.bin,relocations.bin,complete} "$work/.suppo
 cp build/linux/.support/game/project.toml "$work/.support/game/"
 ln -s "$PWD"/build/linux/.support/game/{disc,original} "$work/.support/game/"
 cp logs/town/slot1.rgs* "$work/.support/game/states/"
+if [[ ! -f "$work/.support/game/states/slot1.rgs.bmp" ]]; then
+  magick -size 480x272 xc:navy "$work/.support/game/states/slot1.rgs.bmp"
+fi
 echo broken >"$work/.support/game/states/incompatible.rgs"
-g++ -fPIC -std=c++20 -Itoolchain/psprism/runtime/src/host tools/test-launcher-options.cpp $(pkg-config --cflags --libs Qt6Widgets) -o "$work/check"
+g++ -fPIC -std=c++20 -Itoolchain/psprism/runtime/src/host tools/test-launcher-options.cpp $(pkg-config --cflags --libs Qt6Widgets sdl2) -o "$work/check"
 cd "$work"
 export QT_QPA_PLATFORM=xcb SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy LIBGL_ALWAYS_SOFTWARE=1
 xvfb-run -a -s "-screen 0 1440x900x24" bash -eu <<'TEST'
+QT_QPA_PLATFORM=offscreen timeout -k 2 30 ./check --navigation
 timeout 18 ./check
 ./"Astonishia Launcher" &
 p=$!
@@ -35,6 +39,7 @@ tr '\0' '\n' </proc/$gp/cmdline >args
 for arg in --mute --fullscreen --load-state; do grep -Fx -- "$arg" args; done
 head -20 .support/logs/startup.log
 grep -F 'render=480x272 scaling=integer' .support/logs/startup.log
+grep -F '[map] zoom out=25%' .support/logs/startup.log
 grep -F 'Sharp Bilinear smooth=60' .support/logs/startup.log
 grep -F '[savestate] loaded ' .support/logs/startup.log
 sleep 1
@@ -52,4 +57,3 @@ for offset,expected in [(0x42bc00,99999),(0x42bc38,999),(0x42b810,99),(0x42b8ec,
     print(hex(offset),value)
     assert value==expected
 PYTEST
-cp ./*.png "$root/logs/launcher-tests/"

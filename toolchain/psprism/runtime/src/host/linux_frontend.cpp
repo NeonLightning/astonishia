@@ -1,3 +1,4 @@
+#include "../stubs/ge/map_bounds.hpp"
 #include <SDL2/SDL_ttf.h>
 #include <SDL2/SDL_image.h>
 #include <rengoku_runtime/cheats.hpp>
@@ -386,7 +387,7 @@ bool quicksave(const std::filesystem::path &path, bool rotate) {
   }
 }
 
-void present_software_frame(const CpuFrame &frame) {
+void present_software_frame(const CpuFrame &frame, bool wide = false) {
   if (!presentation_renderer || frame.pixels.empty() || !frame.width ||
       !frame.height)
     return;
@@ -401,6 +402,7 @@ void present_software_frame(const CpuFrame &frame) {
         presentation_renderer, SDL_PIXELFORMAT_RGBA32,
         SDL_TEXTUREACCESS_STREAMING, static_cast<int>(frame.width),
         static_cast<int>(frame.height));
+
     presentation_texture_width = frame.width;
     presentation_texture_height = frame.height;
     if (!presentation_texture) {
@@ -411,6 +413,13 @@ void present_software_frame(const CpuFrame &frame) {
   }
   // The menu draws in output pixels. Always specify the gameplay destination
   // in logical PSP units, independent of the internal framebuffer resolution.
+  if (wide) {
+    int w{}, h{};
+    SDL_GetRendererOutputSize(presentation_renderer, &w, &h);
+    const bool exact = w % frame.width == 0 && h % frame.height == 0;
+    SDL_SetTextureScaleMode(presentation_texture,
+                            exact ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
+  }
   const SDL_Rect gameRect{0, 0, 480, 272};
   int logicalWidth = 0;
   SDL_RenderGetLogicalSize(presentation_renderer, &logicalWidth, nullptr);
@@ -491,7 +500,10 @@ RenderTarget *target_for(std::uint32_t address, std::uint32_t width,
   auto &target = render_targets[normalize_target(address)];
   target.stride = stride;
   target.format = format;
-  if (target.framebuffer && target.width >= width && target.height >= height)
+  const bool field = address == 0xffffffffU;
+  if (target.framebuffer &&
+      (field ? target.width == width && target.height == height
+             : target.width >= width && target.height >= height))
     return &target;
   if (target.framebuffer) {
     if (delete_framebuffers)
@@ -500,8 +512,8 @@ RenderTarget *target_for(std::uint32_t address, std::uint32_t width,
     if (delete_renderbuffers)
       delete_renderbuffers(1, &target.depth);
   }
-  target.width = std::max(width, target.width);
-  target.height = std::max(height, target.height);
+  target.width = field ? width : std::max(width, target.width);
+  target.height = field ? height : std::max(height, target.height);
   if (!target.width || !target.height)
     return nullptr;
   glGenTextures(1, &target.color);
@@ -530,7 +542,7 @@ RenderTarget *target_for(std::uint32_t address, std::uint32_t width,
     return nullptr;
   return &target;
 }
-void draw_batch(const Batch &batch) {
+void draw_batch(const Batch &batch, const GeometryState *field) {
   const auto &s = batch.state;
   static const GLenum comparisons[] = {
       GL_NEVER, GL_ALWAYS, GL_EQUAL, GL_NOTEQUAL,
@@ -551,16 +563,25 @@ void draw_batch(const Batch &batch) {
                               GL_DST_ALPHA, GL_ONE_MINUS_DST_ALPHA,
                               GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA,
                               GL_DST_ALPHA, GL_ONE_MINUS_DST_ALPHA};
-    const GLenum src =
-        s.blend_source >= 10U
-            ? GL_CONSTANT_COLOR
-            : (s.blend_source < 10U ? factors[s.blend_source] : GL_ONE);
-    const GLenum dst =
-        s.blend_destination >= 10U
-            ? GL_CONSTANT_COLOR
-            : (s.blend_destination < 10U ? factors[s.blend_destination]
-                                         : GL_ZERO);
-    const auto fixed = s.blend_source >= 10U ? s.blend_fix_a : s.blend_fix_b;
+    // The GE has two independent fixed RGB factors. GL has one constant
+    // color, so reserve it for the nontrivial factor. Chimney smoke uses
+    // a varying source intensity added to the full destination (FIXB=white).
+    constexpr std::uint32_t white = 0x00ffffffU;
+    const auto factor = [&](std::uint32_t mode, std::uint32_t rgb) -> GLenum {
+      if (mode < 10U)
+        return factors[mode];
+      if ((rgb & white) == 0)
+        return GL_ZERO;
+      if ((rgb & white) == white)
+        return GL_ONE;
+      return GL_CONSTANT_COLOR;
+    };
+    const GLenum src = factor(s.blend_source, s.blend_fix_a);
+    GLenum dst = factor(s.blend_destination, s.blend_fix_b);
+    const auto fixed = src == GL_CONSTANT_COLOR ? s.blend_fix_a : s.blend_fix_b;
+    if (src == GL_CONSTANT_COLOR && dst == GL_CONSTANT_COLOR &&
+        ((s.blend_fix_a ^ s.blend_fix_b) & white) == white)
+      dst = GL_ONE_MINUS_CONSTANT_COLOR;
     blend_color((fixed & 255U) / 255.0F, ((fixed >> 8U) & 255U) / 255.0F,
                  ((fixed >> 16U) & 255U) / 255.0F, 1.0F);
     glBlendFunc(src, dst);
@@ -616,7 +637,11 @@ void draw_batch(const Batch &batch) {
     glFrontFace(s.front_face_clockwise ? GL_CW : GL_CCW);
   } else
     glDisable(GL_CULL_FACE);
-  if (s.scissor_right > s.scissor_left && s.scissor_bottom > s.scissor_top) {
+  if (field && !s.scissor_left && !s.scissor_top &&
+      s.scissor_right == 480 && s.scissor_bottom == 272) {
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(0, 0, field->map_width, field->map_height);
+  } else if (s.scissor_right > s.scissor_left && s.scissor_bottom > s.scissor_top) {
     glEnable(GL_SCISSOR_TEST);
     glScissor(static_cast<GLint>(s.scissor_left),
               (272 - static_cast<GLint>(s.scissor_bottom)),
@@ -775,12 +800,26 @@ void render() {
   }
   const bool cpu_source = framebuffer_sources.cpu_is_latest(display_address);
   std::uint32_t latest_target_address{};
+  // Keep the expanded field separate from PSP render-to-texture surfaces.
+  constexpr std::uint32_t fieldTarget = 0xffffffffU;
+  // The display can refresh between GE lists or switch buffers before
+  // the next list arrives. Reuse the last complete field in that interval.
+  static bool lastField = false;
+  if (frames.empty() && lastField && !cpu_source)
+    latest_target_address = fieldTarget;
+  const GeometryState *map = nullptr;
   for (const auto &batch : frames) {
-    auto *target = target_for(batch.state.render_target_address,
-                              batch.state.render_target_width,
-                              batch.state.render_target_height,
-                              batch.state.render_target_stride,
-                              batch.state.render_target_format);
+    const auto &s = batch.state;
+    if (s.map_width)
+      map = &s;
+    const auto *field = map && map->render_target_address == s.render_target_address
+                            ? map : nullptr;
+    latest_target_address = field ? fieldTarget : normalize_target(s.render_target_address);
+    auto *target = target_for(latest_target_address,
+                              field ? field->map_width : s.render_target_width,
+                              field ? field->map_height : s.render_target_height,
+                              field ? 0U : s.render_target_stride,
+                              s.render_target_format);
     if (!target)
       continue;
     bind_framebuffer(GL_FRAMEBUFFER, target->framebuffer);
@@ -789,8 +828,17 @@ void render() {
     glLoadIdentity();
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
-    latest_target_address = normalize_target(batch.state.render_target_address);
-    draw_batch(batch);
+    if (field && !s.map_width) {
+      // GL clips in normalized coordinates before applying the viewport.
+      // Translate the PSP origin inside the full field projection so negative
+      // sprite coordinates survive and each world pixel stays one pixel.
+      const float sx = float(s.render_target_width) / field->map_width;
+      const float sy = 272.f / field->map_height;
+      glTranslatef(sx - 1 + 2.f * field->map_x / field->map_width,
+                   1 - sy - 2.f * field->map_y / field->map_height, 0);
+      glScalef(sx, sy, 1);
+    }
+    draw_batch(batch, field);
   }
   bind_framebuffer(GL_FRAMEBUFFER, 0);
   const auto after_draw = SDL_GetPerformanceCounter();
@@ -802,7 +850,10 @@ void render() {
   std::uint64_t before_present{};
   static DisplayFilter filter;
   const bool use_cpu = cpu_source || found == render_targets.end();
-  if (!captureForMenu && filter.draw(use_cpu ? nullptr : &found->second, cpu)) {
+  const bool wide = !use_cpu && found->first == fieldTarget;
+  lastField = wide;
+  if (!captureForMenu && filter.draw(use_cpu ? nullptr : &found->second, cpu,
+                                     0, 0, filterIndex, wide)) {
     before_present = SDL_GetPerformanceCounter();
     present_software_frame(filter.frame);
   } else if (use_cpu) {
@@ -811,8 +862,8 @@ void render() {
     else present_software_frame(cpu);
   } else {
     const auto &target = found->second;
-    const auto copy_width = std::min(target.width, 480U);
-    const auto copy_height = std::min(target.height, 272U);
+    const auto copy_width = wide ? target.width : std::min(target.width, 480U);
+    const auto copy_height = wide ? target.height : std::min(target.height, 272U);
     static CpuFrame target_copy;
     target_copy.width = copy_width;
     target_copy.height = copy_height;
@@ -832,7 +883,7 @@ void render() {
       target_copy.pixels[i] = 255U;
     before_present = SDL_GetPerformanceCounter();
     if (captureForMenu) *captureForMenu = target_copy;
-    else present_software_frame(target_copy);
+    else present_software_frame(target_copy, wide);
   }
   const auto after_present = SDL_GetPerformanceCounter();
   static FILE* frame_trace = []() -> FILE* {
@@ -984,6 +1035,12 @@ void initialize_frontend() {
     mode = value;
   if (mode == "integer" || mode == "stretch")
     initial.mode = mode;
+  int zoom = 0;
+  std::ifstream("map-zoom.txt") >> zoom;
+  if (const auto *overrideZoom = std::getenv("AST_MAP_ZOOM"))
+    zoom = std::strcmp(overrideZoom, "1") == 0 ? 25 : std::atoi(overrideZoom);
+  FieldBounds::percent = FieldBounds::validated(zoom);
+  std::fprintf(stderr, "[map] zoom out=%d%%\n", FieldBounds::percent.load());
   std::ifstream("filter.txt") >> filterIndex;
   if (const auto *value = std::getenv("RGL_FILTER"))
     filterIndex = std::atoi(value);

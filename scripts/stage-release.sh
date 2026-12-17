@@ -10,6 +10,8 @@ s="$dir/.support"
 cp tools/release/setup.cmake "$s/scripts/"
 cp tools/release/CMakeLists.txt "$s/templates/"
 cp -r game/{patches,platform} "$s/templates/"
+install -Dm644 toolchain/psprism/runtime/src/stubs/ge/map_bounds.hpp \
+  "$s/templates/runtime/src/stubs/ge/map_bounds.hpp"
 cp -r launcher/. "$s/launcher-source/"
 cp tools/release/README.txt "$dir/"
 cp "${AST_LINUX_LAUNCHER:-build/linux/Astonishia Launcher}" "$dir/.launcher"

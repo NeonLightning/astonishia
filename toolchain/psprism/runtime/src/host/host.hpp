@@ -181,6 +181,7 @@ struct GeometryVertex {
 static_assert(sizeof(GeometryVertex) == 11U * sizeof(float));
 
 struct GeometryState {
+  int map_width{}, map_height{}, map_x{}, map_y{};
   std::uint32_t render_target_address{};
   std::uint32_t render_target_stride{};
   std::uint32_t render_target_format{};

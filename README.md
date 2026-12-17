@@ -32,7 +32,19 @@ With [RecompLauncher](https://recomplauncher.com), select your ISO in Easy Setup
 
 The size and checksums come from the tested image. Setup checks the full SHA-256 before extraction. CHD, CSO, patched images and other revisions are unsupported. If setup rejects your file, check its size and hash before trying another dump of your disc.
 
-## Controls
+## Launcher controls
+
+| Action | Keyboard | Controller |
+| --- | --- | --- |
+| Move through menus and saves | ↑ / ↓ | D-pad or left stick |
+| Adjust values or move between actions | ← / → | Left / right |
+| Select, toggle or open a list | Enter | A (south) |
+| Back or close the launcher | Esc | B (east) |
+| Change settings tab | Page Up / Page Down | LB / RB |
+
+In Save States, select a save to load it or move right to reach New Game, Rename, and Delete. In Settings, choose **Apply** to keep changes. Use the keyboard to type save names. The system file picker uses its own controls.
+
+## Game controls
 
 | PC input | Action |
 | --- | --- |
@@ -45,7 +57,11 @@ The size and checksums come from the tested image. Setup checks the full SHA-256
 | Alt+Enter | Toggle fullscreen |
 | F11 / F12 | Cycle display scaling / filter |
 
-SDL gamepads are supported. In **Esc → Video**, choose a filter to preview it on the paused scene. The diamond marks the active filter. Confirm to apply or go back to cancel. The game renders at 480 × 272. Fit, Integer and Stretch control how the picture fills the window.
+SDL gamepads are supported. In **Esc → Video**, choose a filter to preview it on the paused scene. The diamond marks the active filter. Confirm to apply or go back to cancel. The standard view is 480 × 272.
+
+**Map zoom out** in **Esc → Video** or **Launcher → Settings → Graphics** shows more terrain. Choose Off (default) or 5% to 50% in 5% steps. At 25% the map shows 600 × 340 pixels. Use Left and Right in the pause menu, then resume to see the change. Both menus share the same saved value. Small maps automatically use the largest step that fits, and larger maps restore your selection.
+
+Fit, Integer and Stretch control how the picture fills the window.
 
 ## Saves and settings
 

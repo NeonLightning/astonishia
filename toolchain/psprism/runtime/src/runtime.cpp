@@ -2,6 +2,7 @@
 #include <rengoku_runtime/psp_sdk_stubs.hpp>
 
 #include "host/host.hpp"
+#include "stubs/ge/map_bounds.hpp"
 #include "host/filesystem.hpp"
 #include "ge/ge_backend.hpp"
 #include "ge/ge_interpreter.hpp"

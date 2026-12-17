@@ -14,7 +14,7 @@ endif()
 file(READ "platform/${host}/main.cpp" entry)
 string(REPLACE "const auto resources = executable.parent_path();" "const auto resources = executable.parent_path() / \".support\";" entry "${entry}")
 file(CONFIGURE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/entry.cpp" CONTENT "${entry}" @ONLY)
-add_executable(astonishia ${units} src/generated/dispatch.cpp patches/cheats.cpp
+add_executable(astonishia ${units} src/generated/dispatch.cpp patches/cheats.cpp patches/map_sprites.cpp
   "${CMAKE_CURRENT_BINARY_DIR}/entry.cpp" platform/${host}/platform.cpp)
 set_target_properties(astonishia PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${base}/.." CXX_STANDARD 20 CXX_EXTENSIONS OFF)
 target_include_directories(astonishia PRIVATE . include src/generated patches platform platform/linux runtime/include runtime/include/pspsdk)

@@ -169,6 +169,7 @@ public:
     }
   }
 };
+#include "navigation.hpp"
 #include "settings.hpp"
 #include "states.hpp"
 
@@ -185,6 +186,7 @@ int main(int argc, char **argv) {
     return managedLaunch(app.arguments().mid(1));
   }
   QApplication app(argc, argv);
+  LauncherNavigation navigation;
   const bool managed = qEnvironmentVariableIsSet("RECOMPLAUNCHER_DATA");
   const auto data = QDir::fromNativeSeparators(qEnvironmentVariable("RECOMPLAUNCHER_DATA"));
   if (managed && (!QDir::isAbsolutePath(data) || !QDir().mkpath(data + "/.support")))
@@ -244,7 +246,7 @@ int main(int argc, char **argv) {
   auto primary = action("Run"), states = action("Save States"),
        options = action("Settings"), setup = action("Game setup"),
        details = action("Details");
-  auto hint = label("Esc opens the in-game menu");
+  auto hint = label("");
   hint->setStyleSheet("color:#d3bedb;font-size:13px");
   layout.addWidget(card, 0, 0);
   window.setMinimumSize(370, 468);
@@ -308,8 +310,7 @@ int main(int argc, char **argv) {
     primary->setText(installed  ? (state.isEmpty() ? "Run" : "Continue")
                      : canBuild ? "Build"
                                 : "Select ISO");
-    hint->setText(installed ? "Esc opens the in-game menu"
-                            : "PSP   •   US 1.02   •   ULUS10083");
+    hint->setText("↑ ↓ Move    Enter / A Select    Esc / B Back");
     primary->setEnabled(true);
     setup->setEnabled(true);
     states->setEnabled(installed);
@@ -419,6 +420,7 @@ int main(int argc, char **argv) {
     box.addWidget(explanation);
     QLineEdit path(retained ? base.filePath("game/original/disc.iso") : iso);
     path.setReadOnly(true);
+    path.setFocusPolicy(Qt::NoFocus);
     path.setCursorPosition(0);
     box.addWidget(&path);
     QPushButton browse("Select ISO");
@@ -442,6 +444,10 @@ int main(int argc, char **argv) {
                      &QDialog::reject);
     QObject::connect(&buttons, &QDialogButtonBox::accepted, &d,
                      &QDialog::accept);
+    if (retained)
+      buttons.button(QDialogButtonBox::Cancel)->setFocus();
+    else
+      browse.setFocus();
     d.resize(500, 205);
     if (d.exec()) {
       if (!retained) {
@@ -541,6 +547,7 @@ int main(int argc, char **argv) {
   QObject::connect(options, &QPushButton::clicked, [&] {
     settings(&window, prefs);
     idle();
+    options->setFocus();
   });
   QObject::connect(states, &QPushButton::clicked, [&] {
     bool requested = false;
@@ -548,8 +555,10 @@ int main(int argc, char **argv) {
       requested = true;
       launch(state);
     });
-    if (!requested)
+    if (!requested) {
       idle();
+      states->setFocus();
+    }
   });
   idle();
   window.show();

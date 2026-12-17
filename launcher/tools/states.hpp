@@ -56,7 +56,7 @@ static void browseStates(QWidget *parent,
   layout->setContentsMargins(20, 20, 20, 20);
   layout->setSpacing(12);
   auto *help = new QLabel(
-      "F5 saves  ·  F8 loads the latest quicksave  ·  Two backups are kept");
+      "↑ ↓ Choose save    Enter / A Load    ← → Actions    Esc / B Back");
   layout->addWidget(help);
   auto *list = new QListWidget;
   list->setIconSize(QSize(160, 91));
@@ -64,7 +64,7 @@ static void browseStates(QWidget *parent,
       "QListWidget {background:#291b33;border:1px solid #b599bf;} "
       "QListWidget::item "
       "{padding:8px;border-bottom:1px solid #503959;} "
-      "QListWidget::item:selected {background:#ffe000;color:#251938;}");
+      "QListWidget::item:selected {background:#765471;} QListWidget::item:selected:focus {background:#ffe000;color:#251938;}");
   layout->addWidget(list);
   auto *actions = new QHBoxLayout;
   auto *fresh = new QPushButton("New Game");

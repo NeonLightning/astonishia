@@ -1,5 +1,6 @@
 #pragma once
 #include "../../game/platform/linux/cheats.hpp"
+#include "../stubs/ge/map_bounds.hpp"
 #include <QtWidgets>
 
 static QStringList gameArguments(const QSettings &prefs, const QString &state) {
@@ -30,10 +31,12 @@ static void settings(QWidget *parent, QSettings &prefs) {
     QCheckBox::indicator:checked {background:#ffe000;border:2px solid #ffe99c}
     QCheckBox:focus {color:#ffe000}
     QSlider::groove:horizontal {height:5px;background:#725976}
+    QSlider::handle:horizontal:focus {background:#fff4cf;border:2px solid #ffe000}
     QSlider::sub-page:horizontal {background:#e1b858}
     QSlider::handle:horizontal {background:#ffe000;width:14px;margin:-5px 0;border-radius:4px}
   )");
   box.addWidget(&tabs);
+  tabs.tabBar()->setFocusPolicy(Qt::ClickFocus);
   QWidget graphics, game, cheats;
   for (auto *page : {&graphics, &game, &cheats}) {
     page->setProperty("page", true);
@@ -70,6 +73,16 @@ static void settings(QWidget *parent, QSettings &prefs) {
   row->addWidget(&smooth);
   row->addWidget(&amount);
   form.addRow("Smoothing", row);
+  QComboBox mapZoom;
+  mapZoom.setObjectName("mapZoom");
+  mapZoom.addItem("Off", 0);
+  for (int percent = FieldBounds::step; percent <= FieldBounds::maximum;
+       percent += FieldBounds::step)
+    mapZoom.addItem(QString::number(percent) + "%", percent);
+  mapZoom.setCurrentIndex(mapZoom.findData(
+      FieldBounds::validated(readText("game/map-zoom.txt").toInt())));
+  mapZoom.setToolTip("Show more terrain on field maps. Smaller areas limit zoom.");
+  form.addRow("Map zoom &out", &mapZoom);
   QCheckBox fullscreen("Start fullscreen");
   fullscreen.setChecked(prefs.value("fullscreen", false).toBool());
   form.addRow(&fullscreen);
@@ -105,6 +118,7 @@ static void settings(QWidget *parent, QSettings &prefs) {
   toggles.addWidget(new QLabel("Make a separate save first. Cheats can affect "
                                "saved games\neven after you turn cheats off."));
   QDialogButtonBox buttons(QDialogButtonBox::Apply | QDialogButtonBox::Cancel);
+  box.addWidget(new QLabel("PgUp / PgDn or LB / RB   Tabs      ↑ ↓   Move      ← →   Adjust"));
   box.addWidget(&buttons);
   QObject::connect(&buttons, &QDialogButtonBox::rejected, &dlg,
                    &QDialog::reject);
@@ -113,6 +127,7 @@ static void settings(QWidget *parent, QSettings &prefs) {
       [&] {
         const QMap<QString, QString> values{
             {"game/display-scale.txt", modes.at(display.currentIndex())},
+            {"game/map-zoom.txt", mapZoom.currentData().toString()},
             {"game/filter.txt", QString::number(filter.currentIndex())},
             {"game/smoothing-percent.txt",
              QString::number(smooth.value() * 10)}};
@@ -139,5 +154,6 @@ static void settings(QWidget *parent, QSettings &prefs) {
         }
         dlg.accept();
       });
+  display.setFocus();
   dlg.exec();
 }

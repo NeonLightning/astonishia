@@ -1,9 +1,11 @@
 #if !defined(__PSP__)
+#include "map_view.hpp"
 void execute_ge_list(Implementation& implementation, psprecomp::State& state,
                      int list_id, std::uint32_t start_address,
                      std::uint32_t stall_address,
                      std::uint32_t callback_id) {
   using namespace refract::ge;
+  MapView mapView;
   const auto submission = implementation.submitted_ge_lists++;
   struct PendingCallback {
     std::uint32_t entry;
@@ -903,6 +905,7 @@ void execute_ge_list(Implementation& implementation, psprecomp::State& state,
                 submitted_type = 3U;
                 render_state.cull_face = false;
               }
+              mapView.apply(state, graphics.clut, vertices, texture, render_state, submitted_type);
               implementation.ge_backend->submit(
                   {submitted_type, std::move(vertices),
                    std::move(texture.pixels), texture.width, texture.height,

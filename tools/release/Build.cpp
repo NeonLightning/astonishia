@@ -144,6 +144,7 @@ int main(int argc, char **argv) try {
   QStringList flags = {"-std=c++20",
                        "-O2",
                        "-DNDEBUG",
+                       "-I" + path("toolchain/psprism"),
                        "-Igame",
                        "-Igame/include",
                        "-Igame/src/generated",
@@ -165,7 +166,8 @@ int main(int argc, char **argv) try {
   require(!files.empty(), "No generated translation units");
   files << "game/src/generated/dispatch.cpp" << "obj/entry.cpp"
         << "game/platform/windows/platform.cpp"
-        << path("templates/patches/cheats.cpp");
+        << path("templates/patches/cheats.cpp")
+        << path("templates/patches/map_sprites.cpp");
   std::deque<std::unique_ptr<QProcess>> jobs;
   int i = 0;
   for (auto f : files) {

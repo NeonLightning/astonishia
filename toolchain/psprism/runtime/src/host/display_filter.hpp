@@ -139,7 +139,7 @@ void main() {
   }
 
   bool draw(const RenderTarget *target, const CpuFrame &cpu,
-            int previewWidth = 0, int previewHeight = 0, unsigned mode = filterIndex) {
+            int previewWidth = 0, int previewHeight = 0, unsigned mode = filterIndex, bool wide = false) {
     if ((!previewWidth && !filterIndex && !smoothingPercent) || failed ||
         (!target && cpu.pixels.empty()))
       return false;
@@ -212,8 +212,8 @@ void main() {
     Uniform1i(uniform("smoothing"), smoothingPercent);
     Uniform2f(
         uniform("pixels"),
-        target ? std::min(target->width, 480U) : cpu.width,
-        target ? std::min(target->height, 272U) : cpu.height);
+        !target ? cpu.width : wide ? target->width : std::min(target->width, 480U),
+        !target ? cpu.height : wide ? target->height : std::min(target->height, 272U));
     Uniform2f(uniform("storageSize"),
               target ? target->width : cpu.width,
               target ? target->height : cpu.height);

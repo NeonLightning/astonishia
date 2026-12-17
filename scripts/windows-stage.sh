@@ -14,10 +14,10 @@ compile() {
   x86_64-w64-mingw32-g++ -std=c++20 -O1 -s -DNOMINMAX -Ilauncher/tools \
     -Itoolchain/psprism/runtime/src/host -I"$m"/include/qt6 \
     -I"$m"/include/qt6/{QtCore,QtGui,QtWidgets} "$1" \
-    "$m"/lib/libQt6{Widgets,Gui,Core}.dll.a -mwindows -o "$2"
+    "$m"/lib/libQt6{Widgets,Gui,Core}.dll.a -mwindows -o "$2" "${@:3}"
 }
 compile tools/release/Build.cpp "$w/Build.exe"
-compile launcher/tools/launcher.cpp "$w/Astonishia Launcher.exe"
+compile launcher/tools/launcher.cpp "$w/Astonishia Launcher.exe" -lSDL2
 mkdir -p "$s"/{templates,toolchain/pspdecrypt,launcher-source}
 cp -r game/{patches,platform} "$s/templates/"
 cp -r launcher/. "$s/launcher-source/"

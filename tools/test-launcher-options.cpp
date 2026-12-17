@@ -3,6 +3,7 @@
 #include "../launcher/tools/launcher.cpp"
 #undef main
 #include <cassert>
+#include "test-launcher-navigation.hpp"
 
 static QPushButton *button(const QString &label) {
   for (auto *b :
@@ -12,6 +13,11 @@ static QPushButton *button(const QString &label) {
   qFatal("Missing button");
 }
 int main(int argc, char **argv) {
+  if (argc == 2 && !strcmp(argv[1], "--navigation")) {
+    if (!QDir::current().dirName().startsWith("options.")) return 2;
+    qAddPreRoutine(navigationTest);
+    return launcherMain(argc,argv);
+  }
   QApplication app(argc, argv);
   if (!QDir::current().dirName().startsWith("options.") ||
       !QDir::setCurrent(".support"))
@@ -21,9 +27,10 @@ int main(int argc, char **argv) {
   QSettings prefs("launcher.ini", QSettings::IniFormat);
   QTimer::singleShot(100, [] {
     auto dlg = QApplication::activeModalWidget();
-    if (dlg->findChildren<QComboBox *>().size() != 2) qFatal("Expected only display scaling and filter");
+    if (dlg->findChildren<QComboBox *>().size() != 3) qFatal("Expected scaling, filter and map zoom");
     for (auto *c : dlg->findChildren<QComboBox *>())
-      c->setCurrentIndex(c->count() == 7 ? 5 : 1);
+      c->setCurrentIndex(c->objectName() == "mapZoom" ? c->findData(25)
+                                                       : c->count() == 7 ? 5 : 1);
     dlg->findChild<QSlider *>()->setValue(6);
     dlg->grab().save("../graphics.png");
     dlg->findChild<QTabWidget *>()->setCurrentIndex(1);
@@ -37,9 +44,13 @@ int main(int argc, char **argv) {
   settings(&window, prefs);
   QTimer::singleShot(50, [] {
     QApplication::activeModalWidget()->findChild<QSlider *>()->setValue(1);
+    auto zoom = QApplication::activeModalWidget()->findChild<QComboBox *>("mapZoom");
+    assert(zoom && zoom->currentData().toInt() == 25);
+    zoom->setCurrentIndex(0);
     button("Cancel")->click();
   });
   settings(&window, prefs);
+  assert(readText("game/map-zoom.txt") == "25");
   assert(readText("game/smoothing-percent.txt") == "60");
   assert(latestState().endsWith("/slot1.rgs"));
   QString chosen;
