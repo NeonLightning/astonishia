@@ -7,19 +7,17 @@
     {
       "id": "game",
       "role": "game",
-      "label": "Astonishia Story PSP ISO (USA, ULUS10083, v1.02)",
-      "help": "Select an unmodified ISO. Setup keeps a private copy for play and rebuilds.",
+      "label": "Astonishia Story PSP ISO or CSO (USA, ULUS10083, v1.02)",
+      "help": "Choose an unmodified US 1.02 ISO or CSO v1. Setup verifies and retains the expanded ISO.",
       "formats": [
         {
           "type": "file",
           "extensions": [
-            "iso"
+            "iso",
+            "cso"
           ]
         }
       ],
-      "check": {
-        "iso9660": "UMD_DATA.BIN"
-      },
       "dumps": [
         {
           "name": "USA v1.02 (ULUS-10083)",

@@ -1,6 +1,7 @@
 """Validate the root profile or an unpacked RecompLauncher release."""
 import argparse
 import json
+import tomllib
 from pathlib import Path
 
 import jsonschema
@@ -17,6 +18,17 @@ if profile.get("repo") != "NeonLightning/astonishia" or profile.get("format") !=
 if profile.get("saves") != ["{data}/.support/game/ms0", "{data}/.support/game/states"]:
     raise SystemExit("Save backup paths or order changed")
 expected = json.loads(Path('recomplauncher.json').read_text())
+disc = expected["inputs"][0]
+if disc["formats"] != [{"type": "file", "extensions": ["iso", "cso"]}] or "check" in disc or "sha256" in disc:
+    raise SystemExit("Both ISO and CSO must reach the builder for verification")
+size = str(disc["dumps"][0]["size"])
+digest = tomllib.loads(Path("game/project.toml").read_text())["input_sha256"]
+for filename in ("scripts/build-game.sh", "tools/release/setup.cmake", "tools/release/Build.cpp"):
+    source = Path(filename).read_text()
+    if digest not in source or size not in source:
+        raise SystemExit(f"Disc verification constants differ in {filename}")
+if size not in Path("launcher/tools/cso.hpp").read_text():
+    raise SystemExit("CSO expanded size differs from disc record")
 if (args.folder/'AppRun').is_file():
     for key in ('start', 'prepare'):
         expected[key]['program'] = ['Astonishia-Story-Linux-x86_64.AppImage']

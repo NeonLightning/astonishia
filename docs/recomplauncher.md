@@ -4,7 +4,7 @@ The repository is `NeonLightning/astonishia`. The [profile](../recomplauncher.js
 
 ## Local test
 
-In RecompLauncher, enable Developer tools under Settings → Developers. Use **Add a build** on a fresh unpacked download, open its Developer tab, and run **Check**. Test Easy Setup with the ISO described in the [README](../README.md), then Play. Never submit a folder that has already processed an ISO.
+In RecompLauncher, enable Developer tools under Settings → Developers. Use **Add a build** on a fresh unpacked download, open its Developer tab, and run **Check**. Test Easy Setup with the ISO or CSO described in the [README](../README.md), then Play. Never submit a folder that has already processed an ISO.
 
 For a Linux command-line check, run from the unpacked tarball folder. Substitute absolute paths.
 
@@ -18,7 +18,7 @@ export RECOMPLAUNCHER_DATA="/path/to/empty test folder"
 
 For the unpacked AppImage, unset `APPIMAGE`, set `APPDIR` to the absolute extraction root, and use `./AppRun`. Its embedded profile names the AppImage so RecompLauncher can redirect both commands. On Windows use `Build.exe` with the same arguments and a Windows data path.
 
-Setup verifies the image before extraction. It reports `wrong-input game` for an unsupported disc and prints progress during preparation. The bundled build fingerprint covers the SDK, templates, runtime archives, build tools, setup script and launcher source. An unchanged installation prints `progress 1 Already built`. Setup can rebuild from the retained ISO after an update. The completion file is written after the build finishes.
+Setup accepts ISO and CISO v1. The profile keeps the ISO dump record. The builders check the uncompressed size and SHA-256 before extraction or reuse of a completed build. It reports `wrong-input game` for an unsupported disc and prints progress during preparation. The bundled build fingerprint covers the SDK, templates, runtime archives, build tools, setup script and launcher source. An unchanged installation prints `progress 1 Already built`. Setup can rebuild from the retained ISO after an update. The completion file is written after the build finishes.
 
 ## Data paths
 
@@ -54,7 +54,7 @@ Windows uses `Build.exe` for both managed commands. The full Windows ZIP must st
 
 ## Remaining improvements
 
-- CHD and CSO import would let players use compressed dumps directly (medium).
+- CHD import would let players use compressed dumps directly (medium).
 - Controller remapping and documented bindings for additional pads would improve accessibility (medium).
 - Rotating logs would preserve the last few runs for troubleshooting (small).
 - A single documented settings file would simplify manual edits (medium).

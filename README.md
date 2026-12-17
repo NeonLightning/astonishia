@@ -6,7 +6,7 @@ An unofficial native PC port of **Astonishia Story for PSP** using PSPrism stati
 
 ## How to play
 
-You need your own **US version 1.02 PSP ISO, ULUS10083**, an x86-64 PC with desktop OpenGL 2.1 support and at least 3 GiB of free space. The [release downloads](https://github.com/NeonLightning/astonishia/releases/latest) include the compiler and dependencies. Setup works offline.
+You need your own **US version 1.02 PSP ISO or CSO v1, ULUS10083**, an x86-64 PC with desktop OpenGL 2.1 support and at least 3 GiB of free space. The [release downloads](https://github.com/NeonLightning/astonishia/releases/latest) include the compiler and dependencies. Setup works offline.
 
 | Download | First launch |
 | --- | --- |
@@ -14,23 +14,25 @@ You need your own **US version 1.02 PSP ISO, ULUS10083**, an x86-64 PC with desk
 | Linux AppImage | Mark the file executable and run it. If FUSE is unavailable, run it with `--appimage-extract-and-run`. |
 | Linux tar.gz | Extract the archive, including hidden files, and open `Astonishia Launcher`. |
 
-1. Choose **Game setup → Select ISO** and select your disc image.
+1. Choose **Game setup → Select ISO or CSO** and select your disc image.
 2. Choose **Build**. Allow several minutes for the first build. **Details** shows progress and any errors.
 3. Choose **Run** or **Continue**. Press **K** to skip the logos and **Enter** to skip the opening movie.
 
-With [RecompLauncher](https://recomplauncher.com), select your ISO in Easy Setup, wait for compilation, then choose **Play**. The packaged profile exposes graphics, audio and optional cheats. [Integration and testing details](docs/recomplauncher.md) include instructions for loading a local build for testing.
+With [RecompLauncher](https://recomplauncher.com), select your ISO or CSO in Easy Setup, wait for compilation, then choose **Play**. The packaged profile exposes graphics, audio and optional cheats. [Integration and testing details](docs/recomplauncher.md) include instructions for loading a local build for testing.
 
 ## Supported disc
 
 | Field | Value |
 | --- | --- |
 | Region and revision | USA, ULUS-10083, v1.02 |
-| Format | Unmodified ISO only |
+| Format | Unmodified ISO or standard CISO v1 (.cso) |
 | Size | 115,539,968 bytes |
 | CRC32 | `3b9b8bfa` |
 | SHA-256 | `7e79576f1e6c4194cacf42ec64e629bd981113ef5c0f79b96b2a1cd03ff16543` |
 
-The size and checksums come from the tested image. Setup checks the full SHA-256 before extraction. CHD, CSO, patched images and other revisions are unsupported. If setup rejects your file, check its size and hash before trying another dump of your disc.
+The size and checksums apply to the uncompressed ISO. Setup expands a CSO locally, verifies the ISO’s SHA-256 before extraction and keeps a private ISO for play and rebuilds. Allow an extra 111 MiB of temporary space during import. You can move the original CSO after setup. RecompLauncher may omit the verified-copy badge for compressed files.
+
+CSO v2, ZISO, CHD, patched images and other revisions are unsupported. CSO import requires a build with **Select ISO or CSO** in Game setup. Use v0.1.3 or later for CSO import.
 
 ## Launcher controls
 

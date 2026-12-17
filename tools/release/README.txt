@@ -1,6 +1,9 @@
 Astonishia Story  |  PSP to native PC  |  Offline builder
-Open Astonishia Launcher and choose Game setup, Select ISO, then Build.
-Use your own unmodified US 1.02 ISO (ULUS10083). Select Run after setup.
+Open Astonishia Launcher and choose Game setup, Select ISO or CSO, then Build.
+Use your own unmodified US 1.02 ISO or CSO v1 (ULUS10083). Select Run after setup.
+Only standard CISO v1 compression is supported. Allow 111 MiB extra during
+import. Setup verifies and retains the expanded ISO for play and rebuilds.
+RecompLauncher may omit the verified-copy badge for compressed files.
 The first build takes several minutes. Keep at least 3 GiB free.
 The build tools and runtime are included. You need a compatible x86-64
 desktop OS and graphics drivers with desktop OpenGL support.

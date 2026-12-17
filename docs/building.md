@@ -11,6 +11,8 @@ cd astonishia
 "./build/linux/Astonishia Launcher"
 ```
 
+A standard PSP CISO v1 file can also be passed to `scripts/build.sh`. To test the decoder after building the launcher, run `python3 scripts/test-cso.py "/path/to/Astonishia Story.iso"` with Python 3.11 or later.
+
 If you cloned without submodules, run `git submodule update --init --recursive` first. Use `./scripts/prepare-linux.sh` for the launcher and tools alone. Run `./scripts/build.sh` without an argument to rebuild from the retained disc. Direct play uses `./scripts/run.sh`. See `./scripts/run.sh --help` for graphics, save paths, diagnostics and cheat options.
 
 Edit `game/`, `launcher/` and `toolchain/psprism/`. Generated C++ files and all player data stay in `build/linux/.support/`. Never clean that whole directory to fix a CMake cache. After moving a checkout, regenerate the CMake directories `build/.work/launcher` and `build/linux/.support/game/build/linux`.

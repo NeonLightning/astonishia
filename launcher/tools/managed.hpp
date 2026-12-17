@@ -36,7 +36,7 @@ static int managedLaunch(QStringList args) {
     return error("Cannot open the game log.");
   if (setup) {
     if (args.size() > 1 || (!args.isEmpty() && !args.first().startsWith("--game=")))
-      return error("Expected --prepare --game=<ISO path>.");
+      return error("Expected --prepare --game=<ISO or CSO path>.");
 #ifdef Q_OS_WIN
     child.start(install.filePath("Build.exe"), {"--managed-build", args.value(0).mid(7)});
 #else

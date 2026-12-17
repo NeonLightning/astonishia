@@ -2,7 +2,7 @@
 set -euo pipefail
 repo_dir="$(cd -- "$(dirname -- "$0")/.." && pwd -P)"
 if (( $# > 1 )); then
-    echo 'Usage: scripts/build.sh [game.iso]' >&2
+    echo 'Usage: scripts/build.sh [game.iso|game.cso]' >&2
     exit 2
 fi
 args=()

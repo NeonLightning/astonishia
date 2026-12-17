@@ -1,3 +1,4 @@
+#include "cso.hpp"
 #include "installation.hpp"
 #include "managed.hpp"
 #include <QtCore>
@@ -78,12 +79,25 @@ int main(int argc, char **argv) try {
     QCryptographicHash hash(QCryptographicHash::Sha256);
     return iso.open(QIODevice::ReadOnly) && iso.size() == 115539968 &&
            hash.addData(&iso) &&
-           hash.result().toHex() == "7e79576f1e6c4194cacf42ec64e629bd981113ef5c"
-                                    "0f79b96b2a1cd03ff16543";
+           hash.result().toHex() == "7e79576f1e6c4194cacf42ec64e629bd981113ef5c0f79b96b2a1cd03ff16543";
   };
+  QTemporaryFile expanded(QDir::currentPath() + "/disc-XXXXXX.iso");
+  if (input.endsWith(".cso", Qt::CaseInsensitive)) {
+    info("progress 0.03 Expanding CSO v1");
+    QFile source(input);
+    require(expanded.open(), "Cannot create temporary ISO");
+    if (!source.open(QIODevice::ReadOnly) || !cso::expand(source, expanded)) {
+      require(expanded.error() == QFileDevice::NoError,
+              "Cannot write temporary ISO. Check available space.");
+      info("wrong-input game Expected a readable PSP CISO v1 disc.");
+      return 3;
+    }
+    expanded.close();
+    input = expanded.fileName();
+  }
   info("progress 0.05 Checking the US 1.02 disc");
   if (!valid(input)) {
-    info("wrong-input game Choose the unmodified US 1.02 Astonishia Story ISO "
+    info("wrong-input game Choose the unmodified US 1.02 Astonishia Story ISO or CSO v1 "
          "(ULUS10083).");
     return 3;
   }

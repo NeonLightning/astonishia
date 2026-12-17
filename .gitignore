@@ -16,9 +16,9 @@
 **/.psprecomp/
 **/CMakeFiles/
 **/__pycache__/
-*.iso
+*.[iI][sS][oO]
 *.chd
-*.cso
+*.[cC][sS][oO]
 *.pbp
 *.bin
 *.prx

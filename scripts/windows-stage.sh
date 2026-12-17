@@ -16,7 +16,9 @@ compile() {
     -I"$m"/include/qt6/{QtCore,QtGui,QtWidgets} "$1" \
     "$m"/lib/libQt6{Widgets,Gui,Core}.dll.a -mwindows -o "$2" "${@:3}"
 }
-compile tools/release/Build.cpp "$w/Build.exe"
+compile tools/release/Build.cpp "$w/Build.exe" -idirafter "$m/include" "$m/lib/libz.dll.a"
+test -s "$w/libz-1.dll"
+x86_64-w64-mingw32-objdump -p "$w/Build.exe" | grep -i 'DLL Name: libz-1.dll'
 compile launcher/tools/launcher.cpp "$w/Astonishia Launcher.exe" -lSDL2
 mkdir -p "$s"/{templates,toolchain/pspdecrypt,launcher-source}
 cp -r game/{patches,platform} "$s/templates/"

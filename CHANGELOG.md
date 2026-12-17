@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.3
+
+- Import standard PSP CSO v1 images offline in the launcher, source build and RecompLauncher setup on Linux and Windows.
+- Verify the full US 1.02 ISO after decompression and retain it for play and rebuilds. Invalid images leave existing installations intact.
+
 ## 0.1.2
 
 - Added optional field map zoom from 5% to 50% in the launcher and pause menu. Smaller maps limit the view automatically.

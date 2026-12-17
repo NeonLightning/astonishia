@@ -303,13 +303,13 @@ int main(int argc, char **argv) {
     status->setText(!message.isEmpty() ? message
                     : installed        ? "Ready to play"
                     : canBuild         ? "Build the game to begin."
-                                       : "Select the US 1.02 ISO to begin.");
+                                       : "Select the US 1.02 ISO or CSO to begin.");
     const QString state = installed ? resumePath() : QString();
     primary->setToolTip(
         state.isEmpty() ? QString() : "Load " + saveTitle(QFileInfo(state)));
     primary->setText(installed  ? (state.isEmpty() ? "Run" : "Continue")
                      : canBuild ? "Build"
-                                : "Select ISO");
+                                : "Select ISO or CSO");
     hint->setText("↑ ↓ Move    Enter / A Select    Esc / B Back");
     primary->setEnabled(true);
     setup->setEnabled(true);
@@ -341,9 +341,12 @@ int main(int argc, char **argv) {
     history.close();
     history.open(QIODevice::WriteOnly | QIODevice::Truncate);
   };
+  bool wrongInput = false;
   QObject::connect(&job, &QProcess::readyRead, [&] {
     auto data = job.readAll();
     record(data);
+    if (data.contains("wrong-input game"))
+      wrongInput = true;
     if (data.contains("Configuring"))
       status->setText("Configuring the Linux build…");
     if (data.contains("Building CXX"))
@@ -359,8 +362,8 @@ int main(int argc, char **argv) {
                      window.reload();
                      if (code == 0 && how == QProcess::NormalExit && ready())
                        idle("Build complete. Ready to play.");
-                     else if (code == 3)
-                       idle("Wrong ISO. Choose US 1.02 in Game setup.", true);
+                     else if (code == 3 || wrongInput)
+                       idle("Wrong disc or unsupported CSO. Choose US 1.02 in Game setup.", true);
                      else
                        idle("Build failed. Check Details and retry.", true);
                    });
@@ -378,14 +381,15 @@ int main(int argc, char **argv) {
     QStringList args;
     if (!prepared()) {
       if (!QFileInfo(iso).isFile()) {
-        idle("Select a readable ISO in Game setup.", true);
+        idle("Select a readable ISO or CSO in Game setup.", true);
         return;
       }
       args << iso;
     }
     clearLog();
+    wrongInput = false;
     busy(args.isEmpty() ? "Preparing the build…"
-                        : "Verifying the ISO and extracting files…");
+                        : "Verifying the disc and extracting files…");
     if (managed) {
       QStringList setupArgs{"--prepare"};
       if (!args.isEmpty())
@@ -423,7 +427,7 @@ int main(int argc, char **argv) {
     path.setFocusPolicy(Qt::NoFocus);
     path.setCursorPosition(0);
     box.addWidget(&path);
-    QPushButton browse("Select ISO");
+    QPushButton browse("Select ISO or CSO");
     if (!retained)
       box.addWidget(&browse);
     QDialogButtonBox buttons(QDialogButtonBox::Cancel);
@@ -434,7 +438,7 @@ int main(int argc, char **argv) {
     QObject::connect(&browse, &QPushButton::clicked, [&] {
       auto file = QFileDialog::getOpenFileName(&d, "Select Astonishia Story",
                                                path.text(),
-                                               "PSP disc images (*.iso *.ISO)");
+                                               "PSP disc images (*.iso *.ISO *.cso *.CSO)");
       if (!file.isEmpty()) {
         path.setText(file);
         go->setEnabled(true);

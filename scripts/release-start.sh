@@ -24,7 +24,7 @@ loader="$lib/ld-linux-x86-64.so.2"
 (
   flock 9
   if [[ ! -f .installed || $(cat .installed) != "$base" || ../.launcher -nt .installed ]]; then
-    for exe in ../.launcher bin/psp{decrypt,rism} sdk/usr/bin/{cmake,ninja}; do
+    for exe in ../.launcher bin/psp{decrypt,rism} bin/unpack-cso sdk/usr/bin/{cmake,ninja}; do
       "$loader" --library-path "$lib" bin/patchelf --set-interpreter "$loader" --force-rpath --set-rpath "$lib" "$exe"
     done
     printf '%s\n' "$base" >.installed
