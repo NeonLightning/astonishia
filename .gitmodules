@@ -1,0 +1,3 @@
+[submodule "toolchain/pspdecrypt"]
+	path = toolchain/pspdecrypt
+	url = https://github.com/John-K/pspdecrypt.git

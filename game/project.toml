@@ -1,0 +1,13 @@
+format_version = 1
+display_name = "Astonishia Story"
+project_name = "astonishia"
+disc_id = "ULUS10083"
+input_kind = "iso"
+executable = "PSP_GAME/SYSDIR/EBOOT.BIN"
+sfo = "PSP_GAME/PARAM.SFO"
+decryption_backend = "pspdecrypt"
+code_map = ""
+psp_recompile_mode = "full"
+disc_extracted = true
+input_sha256 = "7e79576f1e6c4194cacf42ec64e629bd981113ef5c0f79b96b2a1cd03ff16543"
+executable_sha256 = "04533aaf32125598f220d7d71f7c0681ad6f82f8254ff943f43b26a692928ee2"

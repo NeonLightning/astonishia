@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Astonishia Story Builder
+Exec=AppRun
+Icon=astonishia
+Categories=Game;RolePlaying;
+Terminal=false

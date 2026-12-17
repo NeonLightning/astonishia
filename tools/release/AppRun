@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+umask 077
+src=${APPDIR:-$(CDPATH= cd -- "$(dirname "$0")" && pwd)}
+case "${1:-}" in
+  --prepare|--play) exec "$src/Astonishia Launcher" "$@" ;;
+esac
+dst=${XDG_DATA_HOME:-"$HOME/.local/share"}/astonishia-story
+mkdir -p "$dst"
+(
+  flock 9
+  if ! cmp -s "$src/.bundle-id" "$dst/.bundle-id"; then
+    cp -a --no-preserve=ownership --remove-destination "$src/.support" "$src/.launcher" "$src/Astonishia Launcher" "$src/README.txt" "$src/SDK-SOURCES.txt" "$dst/"
+    if [ -f "$dst/.support/.installed" ]; then unlink "$dst/.support/.installed"; fi
+    cp "$src/.bundle-id" "$dst/.bundle-id.new"
+    mv "$dst/.bundle-id.new" "$dst/.bundle-id"
+  fi
+) 9>"$dst/.copy.lock"
+exec "$dst/Astonishia Launcher" "$@"
