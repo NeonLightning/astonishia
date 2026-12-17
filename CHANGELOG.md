@@ -1,0 +1,9 @@
+# Changelog
+
+## Unreleased
+
+- First offline x86-64 builders for Linux and Windows, supporting the US 1.02 PSP ISO.
+- Added RecompLauncher Easy Setup, retained-disc rebuilds, direct play, save folders and launch settings.
+- Added the standalone launcher, save browser, fullscreen pause menu and six optional cheats.
+- Fixed cropped gameplay after closing the menu. Rendering stays at native PSP resolution with seven selectable filters.
+- Linux and Wine have been tested. Native Windows, Proton and Steam Deck testing remain open.
